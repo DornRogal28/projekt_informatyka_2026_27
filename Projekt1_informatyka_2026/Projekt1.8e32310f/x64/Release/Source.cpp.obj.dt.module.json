@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "Projekt1.8e32310f\\x64\\Release\\Source.obj",
+            "outputs": [
+                "Projekt1.8e32310f\\x64\\Release\\Source.cpp.obj.dt.module.json",
+                "Projekt1.8e32310f\\x64\\Release\\Source.cpp.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

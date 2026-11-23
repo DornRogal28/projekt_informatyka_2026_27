@@ -1,3 +1,4 @@
+#include <SFML/Graphics.hpp>
 #include <iostream>
 #include <thread>
 #include <math.h>
@@ -6,25 +7,38 @@
 class Dzialo {
 
 private:
-    int x;
-    int y;
+    double x, y;
     double kat;
     int vop;
     int vol;
     int r;
+    sf::CircleShape kolo;      
+    sf::RectangleShape lufa;  
+
 
 public:
-    Dzialo(int sx, int sy, double skat, int svop, int svol, int sr);
+    Dzialo(double sx, double sy, double skat, int svop, int svol, int sr)
+        : x(sx), y(sy), kat(skat), vop(svop), vol(svol), r(sr)
+    {
+        kolo.setRadius(static_cast<float>(r));
+        kolo.setOrigin(sf::Vector2f(static_cast<float>(r), static_cast<float>(r)));
+        kolo.setPosition(sf::Vector2f(static_cast<float>(x), static_cast<float>(y)));
+
+        lufa.setSize(sf::Vector2f(static_cast<float>(r) * 2.f, static_cast<float>(r) * 0.5f));
+        lufa.setOrigin(sf::Vector2f(0.f, static_cast<float>(r) * 0.25f));
+        lufa.setPosition(sf::Vector2f(static_cast<float>(x), static_cast<float>(y)));
+    }
     void obrotPrawo();
     void obrotLewo();
     void strzel();
-    int getX() {
+    void draw(sf::RenderTarget& target);
+    double getX() {
         return x;
     }
-    int getY() {
+    double getY() {
         return y;
     }
-    int getKat() {
+    double getKat() {
         return kat;
     }
 };
@@ -32,10 +46,16 @@ public:
 
 void Dzialo::obrotPrawo() {
     kat = kat + vop;
+    lufa.setRotation(sf::degrees(static_cast<float>(kat)));
 }
 
 void Dzialo::obrotLewo() {
-    kat = kat + vol;
+    kat = kat - vol;
+    lufa.setRotation(sf::degrees(static_cast<float>(kat)));
+}
+void Dzialo::draw(sf::RenderTarget& target) {
+    target.draw(kolo);
+    target.draw(lufa);
 }
 
 
@@ -72,5 +92,30 @@ void pocisk::kierunek(){
 
 int main() {
 
+
+    const float WIDTH = 640.f;
+    const float HEIGHT = 480.f;
+    sf::RenderWindow window(sf::VideoMode({ (unsigned)WIDTH, (unsigned)HEIGHT }), "Asteroids");
+    window.setFramerateLimit(60);
+
+    Dzialo gracz(320, 240, 0, 1, 1, 10);
+
+    while (window.isOpen())
+    {
+        while (const std::optional event = window.pollEvent())
+        {
+            if (event->is<sf::Event::Closed>())
+                window.close();
+        }
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left)) {
+            gracz.obrotLewo();
+        }
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right)) {
+            gracz.obrotPrawo();
+        }
+        window.clear();
+        gracz.draw(window);
+        window.display();
+    }
     return 0;
 }
